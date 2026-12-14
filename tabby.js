@@ -45,6 +45,13 @@ function render(c,pose,t=0,flip=false){
  g.restore()
 }
 const cat = document.getElementById('tabby');
+const canvas = cat.querySelector('canvas');
+let heartTimer;
+cat.addEventListener('click', () => {
+  clearTimeout(heartTimer);
+  cat.classList.add('loved');
+  heartTimer = setTimeout(() => cat.classList.remove('loved'), 1900);
+});
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let visible = true, timer, elapsed = 0;
 function draw() {
@@ -64,14 +71,14 @@ function draw() {
     fraction = (t - 2300) / 4200;
   }
   cat.style.transform = 'translateX(' + Math.round(distance * fraction) + 'px)';
-  render(cat,pose,t,t >= 11600);
+  render(canvas,cat.classList.contains('loved') ? 'sit' : pose,t,t >= 11600);
 }
 function refresh() {
   clearInterval(timer);
   if (reduced.matches) elapsed = 0;
   draw();
   if (visible && !reduced.matches) timer = setInterval(() => {
-    elapsed += 50;
+    if (!cat.classList.contains('loved')) elapsed += 50;
     draw();
   },50);
 }
